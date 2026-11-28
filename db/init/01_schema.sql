@@ -7,3 +7,14 @@ create table publisher
 
 alter table publisher
     owner to postgres;
+
+create table category
+(
+    category_id   serial
+        primary key,
+    category_name varchar(100) not null
+        unique
+);
+
+alter table category
+    owner to postgres;
