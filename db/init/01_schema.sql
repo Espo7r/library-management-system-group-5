@@ -18,3 +18,14 @@ create table category
 
 alter table category
     owner to postgres;
+
+create table author
+(
+    author_id  integer     not null
+        primary key,
+    first_name varchar(50) not null,
+    last_name  varchar(50) not null
+);
+
+alter table author
+    owner to postgres;
