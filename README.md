@@ -22,15 +22,17 @@ CMPE341 Database Design and Management, Group 5, Atılım University. The applic
 
 ## Run locally
 
+This section is for running the project on your own computer. The `localhost` address below only works while the local Docker services are running; it is not the public website. For the hosted site and its demo accounts, use the Live demo section above. Local demo passwords below are different from the hosted demo passwords.
+
 Install and start Docker with the Compose plugin. Run the following command from the repository root.
 
 ```sh
 docker compose up
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The initial startup creates the PostgreSQL tables, loads the sample data, applies migrations, and prepares the two demo accounts.
+After the containers start, open `http://localhost:3000` on the same computer. The initial startup creates the PostgreSQL tables, loads the sample data, applies migrations, and prepares the two local demo accounts.
 
-| Role | Local username | Local password | Permissions |
+| Local role | Local username | Local password | Permissions |
 | --- | --- | --- | --- |
 | Member | `jdoe` | `MemberDemo2026!` | Browse and search the catalog and view your own loans |
 | Librarian | `lib_sarah` | `LibraryDemo2026!` | Browse, search, add, edit, and delete books |
