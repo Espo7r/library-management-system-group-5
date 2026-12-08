@@ -13,7 +13,7 @@ export function configuration() {
 
     if (production && (
         (process.env.SESSION_SECRET || '').length < 32 ||
-        (process.env.PGPASSWORD || '').length < 16 ||
+        (process.env.PGPASSWORD || process.env.DATABASE_URL || '').length < 16 ||
         (process.env.DEMO_MEMBER_PASSWORD || '').length < 12 ||
         (process.env.DEMO_LIBRARIAN_PASSWORD || '').length < 12 ||
         [memberPassword, librarianPassword].some((password) => (

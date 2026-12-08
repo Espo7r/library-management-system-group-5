@@ -2,7 +2,20 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import pg from 'pg';
 
-export const pool = new pg.Pool({ connectionTimeoutMillis: 5000 });
+const poolOptions = { connectionTimeoutMillis: 5000 };
+if (process.env.DATABASE_URL) {
+    const databaseUrl = new URL(process.env.DATABASE_URL);
+    databaseUrl.searchParams.delete('sslmode');
+    databaseUrl.searchParams.delete('sslcert');
+    databaseUrl.searchParams.delete('sslkey');
+    databaseUrl.searchParams.delete('sslrootcert');
+    Object.assign(poolOptions, {
+        connectionString: databaseUrl.toString(),
+        ssl: { rejectUnauthorized: true }
+    });
+}
+
+export const pool = new pg.Pool(poolOptions);
 pool.on('error', (error) => console.error('Idle database connection failed:', error.message));
 
 export async function transaction(operation) {
@@ -25,6 +38,13 @@ export async function migrate() {
     const files = (await readdir(directory)).filter((file) => file.endsWith('.sql')).sort();
     await transaction(async (client) => {
         await client.query('SELECT pg_advisory_xact_lock(34105)');
+        const { rows: tables } = await client.query("SELECT to_regclass('public.app_user') AS app_user");
+        if (!tables[0].app_user) {
+            for (const filename of ['01_schema.sql', '02_seed.sql']) {
+                const sql = await readFile(new URL(`../db/init/${filename}`, import.meta.url), 'utf8');
+                await client.query(sql.replace(/^\\(?:restrict|unrestrict)\s+.*$/gm, ''));
+            }
+        }
         await client.query(`
             CREATE TABLE IF NOT EXISTS public.schema_migration (
                 filename text PRIMARY KEY,

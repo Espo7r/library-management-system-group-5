@@ -46,4 +46,10 @@ On a fresh database, the join returns five loan records. The grouped query retur
 
 ## Server configuration
 
-Keep the web port bound to loopback and publish it through a trusted HTTPS reverse proxy. PostgreSQL is accessible inside the Compose network. For a new server volume, put `APP_ENV=production`, `POSTGRES_PASSWORD`, `SESSION_SECRET`, `DEMO_MEMBER_PASSWORD`, and `DEMO_LIBRARIAN_PASSWORD` in a private `.env` file. Use a random database password of at least 16 characters, a random session secret of at least 32 characters, and distinct private demo passwords of at least 12 characters. The reverse proxy should send `X-Forwarded-Proto: https` and set `X-Forwarded-For` to the connecting client's IP.
+Keep the web port bound to loopback and publish it through a trusted HTTPS reverse proxy. PostgreSQL is accessible inside the Compose network. For a new server volume, put `APP_ENV=production`, either `POSTGRES_PASSWORD` or `DATABASE_URL`, `SESSION_SECRET`, `DEMO_MEMBER_PASSWORD`, and `DEMO_LIBRARIAN_PASSWORD` in a private `.env` file. Use a random database password of at least 16 characters, a random session secret of at least 32 characters, and distinct private demo passwords of at least 12 characters. The reverse proxy should send `X-Forwarded-Proto: https` and set `X-Forwarded-For` to the connecting client's IP.
+
+## Publish for free with Render and Neon
+
+This project includes a Render Blueprint in `render.yaml`. Create a free PostgreSQL project on Neon, then use its connection string as `DATABASE_URL` in Render. Set different private values for `DEMO_MEMBER_PASSWORD` and `DEMO_LIBRARIAN_PASSWORD`; Render generates `SESSION_SECRET`. On first startup, the app initializes a new empty PostgreSQL database with the sample schema and data before applying migrations.
+
+Add `librarymanagement5.me` as a custom domain in Render, then point the domain to the Render service from Cloudflare DNS. Render provides managed HTTPS. The free Render web service sleeps after 15 minutes without traffic and takes about a minute to wake up. Neon Free has usage limits and suspends compute while idle. Neither the PC nor Docker Desktop needs to stay running.

@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: library-management-system-group-5
+    runtime: docker
+    plan: free
+    branch: feature/library-web-app
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DEMO_MEMBER_PASSWORD
+        sync: false
+      - key: DEMO_LIBRARIAN_PASSWORD
+        sync: false

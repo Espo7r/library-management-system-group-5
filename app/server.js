@@ -254,6 +254,7 @@ app.use((error, _req, res, next) => {
 
 await migrate();
 await prepareAccounts(accounts);
-const server = app.listen(3000, '0.0.0.0', () => console.log('Library web service listening on port 3000'));
+const port = Number(process.env.PORT) || 3000;
+const server = app.listen(port, '0.0.0.0', () => console.log(`Library web service listening on port ${port}`));
 
 process.once('SIGTERM', () => server.close(() => pool.end()));
