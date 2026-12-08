@@ -122,14 +122,14 @@ INSERT INTO public.loan VALUES (5, 5, 7, 5, '2026-11-02', '2026-11-16', '2026-11
 -- Name: book_book_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.book_book_id_seq', 1, false);
+SELECT pg_catalog.setval('public.book_book_id_seq', (SELECT max(book_id) FROM public.book));
 
 
 --
 -- Name: category_category_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.category_category_id_seq', 1, false);
+SELECT pg_catalog.setval('public.category_category_id_seq', (SELECT max(category_id) FROM public.category));
 
 
 --
