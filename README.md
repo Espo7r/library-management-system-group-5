@@ -1,5 +1,16 @@
 # Library Management System
 
+## Live demo
+
+The application is published at [librarymanagement5.me](https://librarymanagement5.me). The free Render service may take about a minute to wake after 15 minutes without traffic.
+
+| Role | Username | Password | Permissions |
+| --- | --- | --- | --- |
+| Member | `jdoe` | `Mbr-fc,a2,23,cb,d5,ba,a8,8c,79,8e,47,27,e7,53,65,fb,1a,8f!` | Browse and search the catalog and view personal loans |
+| Librarian | `lib_sarah` | `Lib-f5,59,26,e0,9d,98,5a,a5,8e,f8,5e,eb,f4,63,cd,7f,f1,87!` | Browse, search, add, edit, and delete books |
+
+These are shared public demo credentials. Anyone can sign in, and the librarian demo account can change the shared catalog. The application has no separate Admin role; Librarian is its highest-privilege application role.
+
 CMPE341 Database Design and Management, Group 5, Atılım University. The application uses PostgreSQL and a Node.js web interface to demonstrate a library catalog and loans.
 
 ## Group members
