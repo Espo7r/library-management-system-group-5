@@ -1,0 +1,47 @@
+<div class="page-heading">
+    <h1><%= title %></h1>
+    <% if (user.role === 'Librarian') { %><a class="button primary" href="/books/new">Add book</a><% } %>
+</div>
+<div class="panel">
+    <form class="search-bar" method="get" action="/" role="search">
+        <div class="search-input">
+            <label for="book-search">Find a book</label>
+            <input id="book-search" type="search" name="q" value="<%= term %>" maxlength="150" placeholder="Title, author, ISBN, or category">
+        </div>
+        <button class="button primary" type="submit">Search</button>
+        <% if (term) { %><a class="button secondary" href="/">Clear</a><% } %>
+    </form>
+    <div class="table-heading"><%= books.length %> <%= books.length === 1 ? 'title' : 'titles' %></div>
+    <% if (books.length) { %>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Books">
+            <table>
+                <thead><tr>
+                    <th scope="col">Title</th><th scope="col">Category</th><th scope="col">Year</th><th scope="col">Availability</th>
+                    <% if (user.role === 'Librarian') { %><th scope="col">Actions</th><% } %>
+                </tr></thead>
+                <tbody>
+                    <% for (const book of books) { %>
+                        <tr>
+                            <th scope="row" class="title-cell">
+                                <strong><%= book.title %></strong>
+                                <small><%= book.first_name ? book.first_name + ' ' + book.last_name : 'Author unknown' %></small>
+                                <small class="muted"><%= book.isbn %><%= book.publisher_name ? ' · ' + book.publisher_name : '' %></small>
+                            </th>
+                            <td><%= book.category_name ?? 'Uncategorized' %></td>
+                            <td><%= book.publication_year ?? '—' %></td>
+                            <td><span class="status <%= book.available > 0 ? 'available' : 'unavailable' %>"><%= book.available %> of <%= book.number_of_copies %> available</span></td>
+                            <% if (user.role === 'Librarian') { %>
+                                <td><div class="row-actions">
+                                    <a href="/books/<%= book.book_id %>/edit" aria-label="Edit <%= book.title %>">Edit</a>
+                                    <a href="/books/<%= book.book_id %>/delete" aria-label="Delete <%= book.title %>">Delete</a>
+                                </div></td>
+                            <% } %>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    <% } else { %>
+        <p class="empty"><%= term ? 'No titles match your search.' : 'The catalog is empty.' %></p>
+    <% } %>
+</div>

@@ -1,0 +1,23 @@
+<div class="page-heading"><h1><%= title %></h1></div>
+<section class="panel" aria-label="Loan history">
+    <% if (loans.length) { %>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Loan history">
+            <table>
+                <thead><tr>
+                    <th scope="col">Title</th><th scope="col">Borrowed</th><th scope="col">Due</th><th scope="col">Returned</th><th scope="col">Status</th>
+                </tr></thead>
+                <tbody>
+                    <% for (const loan of loans) { %>
+                        <tr>
+                            <th scope="row" class="title-cell"><strong><%= loan.title %></strong></th>
+                            <td><%= loan.borrow_date %></td><td><%= loan.due_date %></td><td><%= loan.return_date ?? '—' %></td>
+                            <td><span class="status <%= loan.status === 'Returned' ? 'available' : 'unavailable' %>"><%= loan.status %></span></td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    <% } else { %>
+        <p class="empty">You have no loan records.</p>
+    <% } %>
+</section>
