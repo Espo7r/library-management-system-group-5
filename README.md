@@ -1,69 +1,49 @@
-# Library Management System (CMPE341 - Group 5)
+# Library Management System
 
-A relational database project developed for **Atılım University – CMPE341 (Database Design and Management)**. The system tracks books, copies, members, librarians, and loan/return transactions using **PostgreSQL** and **Docker**.
+CMPE341 Database Design and Management, Group 5, Atılım University. The application uses PostgreSQL and a Node.js web interface to demonstrate a library catalog and loans.
 
-## Group Members
+## Group members
+
 - Derviş Umut Erdoğan
 - Sertan Yüksel
 - Yusuf Arda Ay
 - Yalın Uzun
 
----
+## Run locally
 
-## Prerequisites
-Before running the project, make sure you have the following installed:
-- [Git](https://git-scm.com/downloads)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Make sure Docker Desktop is running before executing commands)
-- A database client such as **JetBrains DataGrip**, **DBeaver**, or **pgAdmin**
+Install and start Docker with the Compose plugin. Run the following command from the repository root.
 
----
+```sh
+docker compose up
+```
 
-## Quick Start (First-Time Setup)
+Open [http://localhost:3000](http://localhost:3000). The initial startup creates the PostgreSQL tables, loads the sample data, applies migrations, and prepares the two demo accounts.
 
-1. **Clone the repository:**
-   ```bash
-   git clone [https://github.com/Espo7r/library-management-system-group-5.git](https://github.com/Espo7r/library-management-system-group-5.git)
-   cd library-management-system-group-5
+| Role | Local username | Local password | Permissions |
+| --- | --- | --- | --- |
+| Member | `jdoe` | `MemberDemo2026!` | Browse and search the catalog and view your own loans |
+| Librarian | `lib_sarah` | `LibraryDemo2026!` | Browse, search, add, edit, and delete books |
 
+New books start with one available physical copy. Books with loan records stay in the catalog to preserve their history.
 
-2. Start PostgreSQL with Docker:
-   docker compose up -d
+Compose keeps PostgreSQL data in a named volume. `docker compose down` stops the services and keeps the data. Existing volumes from the original repository are upgraded on startup. When changing the application source, use `docker compose up --build`. If port 3000 is already in use, set `WEB_PORT` in an untracked `.env` file.
 
-   Docker will automatically create the library_db database and execute db/init/01_schema.sql and db/init/02_seed.sql to build all tables and load the sample data.
+## Chapter 5 queries
 
-Database Connection Details
+Run the three queries in PostgreSQL from the repository root.
 
-Use the following credentials to connect via DataGrip, DBeaver, or pgAdmin:
+```sh
+docker compose exec -T db psql -U postgres -d library_db -v ON_ERROR_STOP=1 < db/queries/chapter5_queries.sql
+```
 
-Parameter	Value
-Driver	PostgreSQL
-Host	localhost
-Port	5432
-Authentication	User & Password
-User	postgres
-Password	password123
-Database	library_db
-JDBC URL	jdbc:postgresql://localhost:5432/library_db
+In PowerShell, pipe the contents of the SQL file to `psql`.
 
-Updating & Resetting the Database
+```powershell
+Get-Content -Raw db/queries/chapter5_queries.sql | docker compose exec -T db psql -U postgres -d library_db -v ON_ERROR_STOP=1
+```
 
-If there are new changes in 01_schema.sql or 02_seed.sql after a git pull, reset the Docker volume so PostgreSQL re-runs the init scripts:
+On a fresh database, the join returns five loan records. The grouped query returns five categories with one title and one copy each. The subquery returns *1984*, *Sapiens: A Brief History of Humankind*, and *Thinking, Fast and Slow*.
 
-git pull origin main
-docker compose down -v && docker compose up -d
+## Server configuration
 
-
-To stop the database without deleting your data:
-
-docker compose down
-
-
-Project Structure
-
-├── db/
-│   ├── init/
-│   │   ├── 01_schema.sql   # Table definitions and constraints (PK, FK, UNIQUE)
-│   │   └── 02_seed.sql     # Sample English data for all tables
-│   └── queries/            # Complex SQL queries (JOIN, GROUP BY, Subquery)
-├── docker-compose.yml      # PostgreSQL container configuration
-└── README.md
+Keep the web port bound to loopback and publish it through a trusted HTTPS reverse proxy. PostgreSQL is accessible inside the Compose network. For a new server volume, put `APP_ENV=production`, `POSTGRES_PASSWORD`, `SESSION_SECRET`, `DEMO_MEMBER_PASSWORD`, and `DEMO_LIBRARIAN_PASSWORD` in a private `.env` file. Use a random database password of at least 16 characters, a random session secret of at least 32 characters, and distinct private demo passwords of at least 12 characters. The reverse proxy should send `X-Forwarded-Proto: https` and set `X-Forwarded-For` to the connecting client's IP.
