@@ -133,7 +133,7 @@ export async function deleteBook(id) {
 
 export async function memberLoans(memberId) {
     const { rows } = await pool.query(`
-        SELECT book.title, loan.borrow_date::text, loan.due_date::text, loan.return_date::text,
+        SELECT loan.loan_id, book.title, loan.borrow_date::text, loan.due_date::text, loan.return_date::text,
                CASE WHEN loan.return_date IS NULL AND loan.due_date < current_date
                     THEN 'Overdue' ELSE loan.return_status END AS status
         FROM public.loan
@@ -143,4 +143,64 @@ export async function memberLoans(memberId) {
         ORDER BY loan.borrow_date DESC, loan.loan_id DESC
     `, [memberId]);
     return rows;
+}
+
+export async function borrowBook(bookId, memberId) {
+    return transaction(async (client) => {
+        const book = await client.query(
+            'SELECT book_id FROM public.book WHERE book_id = $1 FOR KEY SHARE', [bookId]
+        );
+        if (!book.rowCount) return 'missing';
+
+        const copy = await client.query(`
+            SELECT copy.copy_id
+            FROM public.book_copy AS copy
+            WHERE copy.book_id = $1
+              AND copy.copy_status = 'Available'
+              AND NOT EXISTS (
+                  SELECT 1 FROM public.loan
+                  WHERE loan.copy_id = copy.copy_id AND loan.return_date IS NULL
+              )
+            ORDER BY copy.copy_id
+            FOR UPDATE OF copy SKIP LOCKED
+            LIMIT 1
+        `, [bookId]);
+        if (!copy.rowCount) return 'unavailable';
+
+        const librarian = await client.query(
+            'SELECT librarian_id FROM public.librarian ORDER BY librarian_id LIMIT 1'
+        );
+        if (!librarian.rowCount) throw new Error('A librarian account is required to create a loan.');
+
+        await client.query(`
+            INSERT INTO public.loan (member_id, librarian_id, copy_id, borrow_date, due_date, return_status)
+            VALUES ($1, $2, $3, current_date, current_date + 14, 'Borrowed')
+        `, [memberId, librarian.rows[0].librarian_id, copy.rows[0].copy_id]);
+        await client.query("UPDATE public.book_copy SET copy_status = 'Borrowed' WHERE copy_id = $1", [
+            copy.rows[0].copy_id
+        ]);
+        return 'borrowed';
+    });
+}
+
+export async function returnLoan(loanId, memberId) {
+    return transaction(async (client) => {
+        const loan = await client.query(`
+            SELECT copy_id FROM public.loan
+            WHERE loan_id = $1 AND member_id = $2 AND return_date IS NULL
+            FOR UPDATE
+        `, [loanId, memberId]);
+        if (!loan.rowCount) return 'missing';
+
+        await client.query(`
+            UPDATE public.loan
+            SET return_date = current_date,
+                return_status = CASE WHEN due_date < current_date THEN 'Late Return' ELSE 'Returned' END
+            WHERE loan_id = $1
+        `, [loanId]);
+        await client.query("UPDATE public.book_copy SET copy_status = 'Available' WHERE copy_id = $1", [
+            loan.rows[0].copy_id
+        ]);
+        return 'returned';
+    });
 }

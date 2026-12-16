@@ -6,7 +6,8 @@ import connectPgSimple from 'connect-pg-simple';
 import { rateLimit } from 'express-rate-limit';
 import { configuration, makeDummyHash, prepareAccounts, signIn } from './auth.js';
 import {
-    bookOptions, catalog, createBook, deleteBook, findBook, memberLoans, migrate, pool, updateBook
+    bookOptions, borrowBook, catalog, createBook, deleteBook, findBook, memberLoans, migrate, pool,
+    returnLoan, updateBook
 } from './database.js';
 
 const app = express();
@@ -199,6 +200,29 @@ app.get('/', async (req, res) => {
 app.get('/loans', requireRole('Member'), async (req, res) => (
     page(res, 'loans', 'My loans', { loans: await memberLoans(req.session.user.id) })
 ));
+
+const member = requireRole('Member');
+app.post('/books/:id/borrow', member, csrf, async (req, res) => {
+    const id = idFrom(req.params.id);
+    if (!id) return showError(res, 404, 'Book unavailable', 'This book could not be found.');
+    const result = await borrowBook(id, req.session.user.id);
+    if (result === 'missing') return showError(res, 404, 'Book unavailable', 'This book could not be found.');
+    if (result === 'unavailable') {
+        req.session.message = 'That book is no longer available. Choose another title or try again later.';
+        return res.redirect(303, '/');
+    }
+    req.session.message = 'Book borrowed. It is due in 14 days.';
+    return res.redirect(303, '/loans');
+});
+
+app.post('/loans/:id/return', member, csrf, async (req, res) => {
+    const id = idFrom(req.params.id);
+    if (!id || await returnLoan(id, req.session.user.id) === 'missing') {
+        return showError(res, 404, 'Loan unavailable', 'This active loan could not be found.');
+    }
+    req.session.message = 'Book returned. Thank you!';
+    return res.redirect(303, '/loans');
+});
 
 const librarian = requireRole('Librarian');
 app.get('/books/new', librarian, (_req, res) => showBookForm(res, null, {}));

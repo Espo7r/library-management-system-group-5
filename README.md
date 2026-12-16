@@ -6,7 +6,7 @@ The application is published at [librarymanagement5.me](https://librarymanagemen
 
 | Role | Username | Password | Permissions |
 | --- | --- | --- | --- |
-| Member | `jdoe` | `Mbr-fc,a2,23,cb,d5,ba,a8,8c,79,8e,47,27,e7,53,65,fb,1a,8f!` | Browse and search the catalog and view personal loans |
+| Member | `jdoe` | `Mbr-fc,a2,23,cb,d5,ba,a8,8c,79,8e,47,27,e7,53,65,fb,1a,8f!` | Browse and search the catalog, borrow available books, return active loans, and view personal loans |
 | Librarian | `lib_sarah` | `Lib-f5,59,26,e0,9d,98,5a,a5,8e,f8,5e,eb,f4,63,cd,7f,f1,87!` | Browse, search, add, edit, and delete books |
 
 These are shared public demo credentials. Anyone can sign in, and the librarian demo account can change the shared catalog. The application has no separate Admin role; Librarian is its highest-privilege application role.
@@ -34,10 +34,10 @@ After the containers start, open `http://localhost:3000` on the same computer. T
 
 | Local role | Local username | Local password | Permissions |
 | --- | --- | --- | --- |
-| Member | `jdoe` | `MemberDemo2026!` | Browse and search the catalog and view your own loans |
+| Member | `jdoe` | `MemberDemo2026!` | Browse and search the catalog, borrow available books, return active loans, and view your own loans |
 | Librarian | `lib_sarah` | `LibraryDemo2026!` | Browse, search, add, edit, and delete books |
 
-New books start with one available physical copy. Books with loan records stay in the catalog to preserve their history.
+New books start with one available physical copy. Members can borrow an available copy from the catalog; each loan is due in 14 days and can be returned from **My loans**. Books with loan records stay in the catalog to preserve their history.
 
 Compose keeps PostgreSQL data in a named volume. `docker compose down` stops the services and keeps the data. Existing volumes from the original repository are upgraded on startup. When changing the application source, use `docker compose up --build`. If port 3000 is already in use, set `WEB_PORT` in an untracked `.env` file.
 

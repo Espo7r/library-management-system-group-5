@@ -17,7 +17,7 @@
             <table>
                 <thead><tr>
                     <th scope="col">Title</th><th scope="col">Category</th><th scope="col">Year</th><th scope="col">Availability</th>
-                    <% if (user.role === 'Librarian') { %><th scope="col">Actions</th><% } %>
+                    <% if (user.role === 'Librarian' || user.role === 'Member') { %><th scope="col">Actions</th><% } %>
                 </tr></thead>
                 <tbody>
                     <% for (const book of books) { %>
@@ -35,6 +35,17 @@
                                     <a href="/books/<%= book.book_id %>/edit" aria-label="Edit <%= book.title %>">Edit</a>
                                     <a href="/books/<%= book.book_id %>/delete" aria-label="Delete <%= book.title %>">Delete</a>
                                 </div></td>
+                            <% } else if (user.role === 'Member') { %>
+                                <td>
+                                    <% if (book.available > 0) { %>
+                                        <form method="post" action="/books/<%= book.book_id %>/borrow">
+                                            <input type="hidden" name="csrf" value="<%= csrf %>">
+                                            <button class="button primary compact" type="submit">Borrow</button>
+                                        </form>
+                                    <% } else { %>
+                                        <span class="muted">Unavailable</span>
+                                    <% } %>
+                                </td>
                             <% } %>
                         </tr>
                     <% } %>
